@@ -45,7 +45,7 @@ export type HubOtpMode = 'numeric' | 'alphanumeric' | 'alpha';
 			class="hub-field hub-otp"
 			[class.hub-field--horizontal]="labelType() === _labelTypes.Horizontal || (!label() && showsFormTextTooltip())"
 			[class.hub-field--disabled]="disabled()"
-			[class.hub-field--invalid]="isInvalid"
+			[class.hub-field--invalid]="showsInvalid"
 			[class.hub-field--valid]="showsValid"
 		>
 			@if (showsFormTextTooltip()) {
@@ -91,14 +91,14 @@ export type HubOtpMode = 'numeric' | 'alphanumeric' | 'alpha';
 						<input
 							#cell
 							class="hub-field__control hub-otp__cell"
-							[class.hub-field__control--invalid]="isInvalid"
+							[class.hub-field__control--invalid]="showsInvalid"
 							[class.hub-field__control--valid]="showsValid"
 							[type]="secret() ? 'password' : 'text'"
 							[attr.inputmode]="mode() === 'numeric' ? 'numeric' : 'text'"
 							[attr.autocomplete]="index === 0 ? 'one-time-code' : 'off'"
 							[attr.aria-required]="required() ? 'true' : null"
-							[attr.aria-label]="ariaCellLabel() + ' ' + (index + 1)"
-							maxlength="1"
+							[attr.aria-label]="cellAriaLabel(index)"
+							[attr.aria-invalid]="showsInvalid ? 'true' : null"
 							[value]="chars()[index]"
 							[disabled]="disabled() || readonly()"
 							(input)="onInput(index, $event)"
@@ -164,6 +164,15 @@ export class HubOtpInputComponent extends HubFieldControl {
 	/** The separator character shown between groups. */
 	readonly separator = input<string>('-');
 
+	/**
+	 * Builds the accessible name of each cell from its 1-based position, so it can be translated
+	 * (`(position) => \`Dígito ${position}\``). Defaults to "Digit N" / "Character N".
+	 */
+	readonly cellLabel = input<((position: number) => string) | null>(null);
+
+	/** Forces the invalid state (red cells, `aria-invalid`) regardless of the bound control. */
+	readonly invalid = input(false, { transform: booleanAttribute });
+
 	/** Extra CSS classes applied to the host element. */
 	readonly classlist = input<string>('');
 
@@ -203,6 +212,22 @@ export class HubOtpInputComponent extends HubFieldControl {
 	/** ARIA label prefix for each cell. */
 	readonly ariaCellLabel = computed<string>(() => (this.mode() === 'numeric' ? 'Digit' : 'Character'));
 
+	/** Whether the cells render as invalid: the control's own state or the forced `invalid` input. */
+	protected get showsInvalid(): boolean {
+		return this.invalid() || this.isInvalid;
+	}
+
+	/** Moves focus to the first empty cell, or to the first one when the code is complete. */
+	focus(): void {
+		const empty = this.chars().findIndex((char) => !char);
+		this.#focus(empty === -1 ? 0 : empty);
+	}
+
+	/** Accessible name of the cell at `index`, using `cellLabel` when provided. */
+	protected cellAriaLabel(index: number): string {
+		return this.cellLabel()?.(index + 1) ?? `${this.ariaCellLabel()} ${index + 1}`;
+	}
+
 	writeValue(value: unknown): void {
 		const raw = typeof value === 'string' ? value : value == null ? '' : String(value);
 		this.#value.set(this.#sanitize(raw).slice(0, this.length()));
@@ -214,6 +239,15 @@ export class HubOtpInputComponent extends HubFieldControl {
 		const typed = this.#sanitize(target.value);
 		const char = typed.slice(-1);
 		const chars = [...this.chars()];
+
+		// Cells have no maxlength: SMS autofill drops the whole code into one cell and would be truncated.
+		// A filled cell legitimately holds two chars right after typing over it, so only more than that
+		// (or more than one in an empty cell) is a pasted code.
+		if (typed.length > (chars[index] ? 2 : 1)) {
+			this.#distribute(index, typed, chars);
+			target.value = this.chars()[index];
+			return;
+		}
 
 		if (!char) {
 			chars[index] = '';
@@ -259,9 +293,13 @@ export class HubOtpInputComponent extends HubFieldControl {
 			return;
 		}
 
-		const chars = [...this.chars()];
+		this.#distribute(index, pasted, [...this.chars()]);
+	}
+
+	/** Writes `code` into `chars` starting at `index`, commits it and focuses the next free cell. */
+	#distribute(index: number, code: string, chars: string[]): void {
 		let cursor = index;
-		for (const char of pasted) {
+		for (const char of code) {
 			if (cursor >= this.length()) {
 				break;
 			}

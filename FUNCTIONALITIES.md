@@ -54,6 +54,7 @@ The library ships nine fields — `hub-input`, `hub-otp-input`, `hub-textarea`, 
 | **Affixes**    | `hubInputPrefix` / `hubInputSuffix` projected inside the field                                                                        |       ✅        |
 |                | `prepend` / `append` string addons                                                                                                    |       ✅        |
 |                | `hubPrepend` / `hubAppend` attached content, including another field                                                                  |       ✅        |
+|                | With attached buttons the border stays neutral on focus; the group draws one ring                                                     |       ✅        |
 | **Events**     | `enter` output                                                                                                                        |       ❌        |
 | **Deprecated** | `accept` / `multiple` / `buttonLabel`, left from the `file` format                                                                    |       ❌        |
 | **Plain text** | `plaintext` renders the value as text while keeping the control bound                                                                 |       ✅        |
@@ -66,8 +67,12 @@ The library ships nine fields — `hub-input`, `hub-otp-input`, `hub-textarea`, 
 |                   | `separator` every `separatorEvery` boxes                                            |       ✅        |
 |                   | `secret` masking                                                                    |       ❌        |
 | **Behaviour**     | Paste distributed across the boxes, arrow / backspace navigation                    |       ❌        |
+|                   | A whole code autofilled into one box is spread over the boxes                       |       ❌        |
 |                   | `completed` output once every box is filled                                         |       ✅        |
+|                   | `focus()` to the first empty box, or the first when the code is complete            |       ✅        |
+|                   | `invalid` forces the invalid look and `aria-invalid` without a control              |       ✅        |
 | **Accessibility** | The group carries the label through `aria-label`, since no `for` can name a `<div>` |       ❌        |
+|                   | `cellLabel` gives each box a translated accessible name                             |       ✅        |
 
 ## Textarea (`hub-textarea`)
 
@@ -123,6 +128,7 @@ The library ships nine fields — `hub-input`, `hub-otp-input`, `hub-textarea`, 
 |                | The vendored `ng-option-tmp` and friends — **deprecated**, removed in 23.0.0                                                                             |       ❌        |
 |                | `hubSelectSuffix` — **deprecated**, use `hubAppend`                                                                                                      |       ❌        |
 | **Addons**     | `prepend` / `append` and the `hubPrepend` / `hubAppend` slots                                                                                            |       ✅        |
+|                | With attached buttons the border stays neutral on focus; the group draws one ring                                                                        |       ✅        |
 | **Chips**      | `hub-select-chip` and the nine `hub-select-chip-<accent>` classes, or the `hub-select-chip()` mixin, for list filters (`forms-select-chip`)              |       ✅        |
 |                | The open list lines up with the whole field through `--hub-select-dropdown-anchor: group`, which the chip sets (`forms-select-chip`)                     |       ✅        |
 | **Events**     | `onOpen` / `onClose` / `onClear` / `onSearch` / `onAdd` / `onRemove` / `onFocus` / `onBlur` / `scroll` / `scrollToEnd`                                   |       ❌        |

@@ -5,6 +5,30 @@ All notable changes to `ng-hub-ui-forms` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [22.51.0] - 2026-12-12
+
+### Added
+
+- **`hub-otp-input` gains `cellLabel`, `invalid` and `focus()`.** `cellLabel` is a function from the
+  1-based position to the cell's accessible name, so it can be translated; the default stays
+  "Digit N" / "Character N". `invalid` forces the invalid look and `aria-invalid` on the cells without
+  a bound control (the cells carried no `aria-invalid` at all before). `focus()` moves focus to the
+  first empty cell, or to the first one when the code is complete.
+
+### Fixed
+
+- **`hub-otp-input` keeps a whole code dropped into one cell.** The cells had `maxlength="1"`, so an
+  SMS autofill into the first cell was cut to its first digit. The cells no longer cap the length and
+  a multi-character input is spread over the cells like a paste.
+- **A select with attached buttons no longer paints an accent line at the joint.** The select's own
+  focus rule tied the group's "one ring for the whole group" rule on specificity and won on source
+  order, so the box kept its accent border and drew a second ring inside the group's. The group rule
+  now outranks it; the border stays neutral on focus (invalid keeps its own colour).
+- **An input, textarea or datepicker with attached buttons no longer paints an accent line at the
+  joint either.** Their own `:focus` rule coloured the border while the group already draws the ring.
+  Inside an addon group the border now stays neutral on focus; invalid, valid and read-only controls
+  keep their own border.
+
 ## [22.50.0] - 2026-11-24
 
 ### Changed

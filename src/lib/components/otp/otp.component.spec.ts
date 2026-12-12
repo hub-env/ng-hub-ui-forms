@@ -11,6 +11,8 @@ import { HubOtpInputComponent, HubOtpMode } from './otp.component';
 		[length]="length()"
 		[mode]="mode()"
 		[separatorEvery]="separatorEvery()"
+		[cellLabel]="cellLabel()"
+		[invalid]="invalid()"
 	></hub-otp-input>`
 })
 class Host {
@@ -19,6 +21,8 @@ class Host {
 	length = signal(6);
 	mode = signal<HubOtpMode>('numeric');
 	separatorEvery = signal(0);
+	cellLabel = signal<((position: number) => string) | null>(null);
+	invalid = signal(false);
 }
 
 describe('HubOtpInputComponent', () => {
@@ -127,5 +131,43 @@ describe('HubOtpInputComponent', () => {
 		host.separatorEvery.set(3);
 		fixture.detectChanges();
 		expect(fixture.nativeElement.querySelectorAll('.hub-otp__separator').length).toBe(1);
+	});
+
+	it('labels cells "Digit N" by default and with cellLabel when provided', () => {
+		expect(cellInputs()[1].getAttribute('aria-label')).toBe('Digit 2');
+		host.cellLabel.set((position) => `Dígito ${position}`);
+		fixture.detectChanges();
+		expect(cellInputs()[1].getAttribute('aria-label')).toBe('Dígito 2');
+	});
+
+	it('distributes a whole code dropped into one cell (SMS autofill)', () => {
+		type(0, '123456');
+		expect(cellInputs().map((el) => el.value)).toEqual(['1', '2', '3', '4', '5', '6']);
+		expect(host.ctrl.value).toBe('123456');
+	});
+
+	it('still takes only the new character when typing over a filled cell', () => {
+		type(0, '1');
+		type(0, '12');
+		expect(host.ctrl.value).toBe('2');
+	});
+
+	it('sets aria-invalid and the invalid class when invalid is true', () => {
+		expect(cellInputs()[0].hasAttribute('aria-invalid')).toBe(false);
+		host.invalid.set(true);
+		fixture.detectChanges();
+		expect(cellInputs()[0].getAttribute('aria-invalid')).toBe('true');
+		expect(cellInputs()[0].classList).toContain('hub-field__control--invalid');
+	});
+
+	it('focus() goes to the first empty cell, or the first one when full', () => {
+		host.ctrl.setValue('12');
+		fixture.detectChanges();
+		host.otp().focus();
+		expect(document.activeElement).toBe(cellInputs()[2]);
+		host.ctrl.setValue('123456');
+		fixture.detectChanges();
+		host.otp().focus();
+		expect(document.activeElement).toBe(cellInputs()[0]);
 	});
 });

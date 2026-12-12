@@ -100,9 +100,31 @@
 		transition: var(--hub-input-transition);
 
 		.hub-field__control:focus,
-		.hub-#{$field}__control:focus,
-		.hub-select__control--focused .hub-select__box,
-		.hub-select__control--opened .hub-select__box {
+		.hub-#{$field}__control:focus {
+			box-shadow: none;
+		}
+
+		// Same for the text controls: their own `:focus` paints the accent border, which the group
+		// ring already says, and leaves a line at the joint with the attached button. Invalid and
+		// valid keep their colour, and a read-only control keeps its transparent border.
+		.hub-field__control:focus:not(.hub-field__control--invalid, .hub-field__control--valid, :read-only),
+		.hub-#{$field}__control:focus:not(.hub-field__control--invalid, .hub-field__control--valid, :read-only) {
+			border-color: var(--hub-#{$field}-border-color, var(--hub-input-border-color));
+		}
+
+		// The select's own focus rule is `.hub-select__control.--focused:not(.--opened) .box`, which
+		// ties this group at four classes and wins by coming later in the sheet, so the box kept
+		// its ring and an accent border — a line at the joint with the attached button while the
+		// group already draws the ring. Doubling a class here outranks it without depending on
+		// source order. The invalid border is left alone.
+		.hub-select__control.hub-select__control--focused:not(.hub-select__control--opened, .hub-select__control--invalid)
+			.hub-select__box,
+		.hub-select__control.hub-select__control--opened:not(.hub-select__control--invalid) .hub-select__box {
+			border-color: var(--hub-select-border-color);
+		}
+
+		.hub-select__control.hub-select__control--focused:not(.hub-select__control--opened) .hub-select__box,
+		.hub-select__control.hub-select__control--opened .hub-select__box {
 			box-shadow: none;
 		}
 
