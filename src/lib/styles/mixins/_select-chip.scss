@@ -33,9 +33,13 @@
 	}
 
 	// The name and the value are text on a pale tint of the accent, so they take the accent with
-	// its lightness capped, the derivation buttons use for an outline label. A warning chip would
-	// otherwise write yellow on yellow.
-	--hub-select-chip-accent-emphasis: oklch(from var(--hub-select-chip-accent) min(l, 0.45) c h);
+	// its lightness clamped, the derivation buttons use for an outline label. A warning chip would
+	// otherwise write yellow on yellow. The bounds come from the theme: a cap on light themes,
+	// a floor on dark ones, where a capped colour is too dark to read on the tint.
+	--hub-select-chip-accent-emphasis: oklch(
+		from var(--hub-select-chip-accent)
+			clamp(var(--hub-sys-emphasis-lightness-min, 0), l, var(--hub-sys-emphasis-lightness-max, 0.45)) c h
+	);
 	--hub-select-dropdown-anchor: group;
 	--hub-select-min-height: 2.25rem;
 	--hub-select-border-width: 0;

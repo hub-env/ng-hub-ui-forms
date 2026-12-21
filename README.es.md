@@ -522,6 +522,24 @@ ortogonal a `mode`: `mode` dice cuántos puntos se eligen, `granularity` con qu�
 | `day` _(por defecto)_        | Calendario                  | `"2026-09-01"`                    |
 | `hour` / `minute` / `second` | Calendario + franja de hora | `"2026-09-01T09:30:00+02:00"`     |
 
+#### Saltar a un mes o a un año
+
+El mes y el año de la cabecera del calendario son un botón. Abre una rejilla de meses, y el año de
+esa rejilla abre una de años paginada por décadas, de modo que una fecha de nacimiento queda a
+unos pocos clics en vez de decenas de pulsaciones en `«`. Elegir un año y luego un mes devuelve la
+rejilla de días sobre ese mes, conservando el día enfocado si el mes lo tiene. Navegar nunca
+cambia el valor, los meses y años fuera de `min` y `max` salen desactivados, y todas las rejillas
+admiten las flechas, `RePág` / `AvPág`, `Enter` y `Escape`. El botón toma su nombre accesible de
+dos etiquetas, `chooseMonth` y `chooseYear`, que `labels` y `provideHubForms` traducen como las
+demás:
+
+```html
+<hub-datepicker formControlName="birthDate" [labels]="{ chooseMonth: 'Elegir mes', chooseYear: 'Elegir año' }" />
+```
+
+Un picker con `granularity="month"` ofrece la rejilla de años desde su propia cabecera; uno de
+`year` ya es el nivel superior.
+
 #### Ancho del panel y nombre del mes
 
 El panel mide exactamente lo que la rejilla de días que enmarca — siete celdas, los seis huecos

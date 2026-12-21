@@ -148,6 +148,7 @@ The library ships nine fields — `hub-input`, `hub-otp-input`, `hub-textarea`, 
 | **Locale**      | `locale`, `firstDayOfWeek`, `weekdayFormat`, `monthFormat`, `labels`                                                                       |       ✅        |
 | **Behaviour**   | `clearable`, `showToday`, `closeOnSelect`                                                                                                  |       ❌        |
 |                 | `opened` / `closed` / `cleared` / `viewChange` outputs                                                                                     |       ❌        |
+| **Navigation**  | Header title opens a month grid and a year grid to jump straight to a distant month or year (disabled outside `min` / `max`)               |       ✅        |
 | **Keyboard**    | Arrow / Home / End / PageUp / PageDown navigation inside the panel                                                                         |       ❌        |
 | **Overlay**     | Renders above a `HubModal` through `--hub-datepicker-overlay-zindex`                                                                       |       ✅        |
 |                 | Glass: the calendar turns translucent, blurred and rimmed under `[data-hub-glass]` / `data-theme="glass"`                                  |       ❌        |

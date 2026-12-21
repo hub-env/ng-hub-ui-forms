@@ -71,6 +71,10 @@ export interface HubDatepickerLabels {
 	previousYear: string;
 	/** Aria label for the next-year button. */
 	nextYear: string;
+	/** Accessible-name suffix of the header title that opens the month grid. */
+	chooseMonth: string;
+	/** Accessible-name suffix of the header title that opens the year grid. */
+	chooseYear: string;
 	/** Text + aria label for the "today" shortcut button. */
 	today: string;
 	/** Text + aria label for the "clear" button. */
@@ -131,6 +135,8 @@ export const defaultHubDatepickerLabels: HubDatepickerLabels = {
 	nextMonth: 'Next month',
 	previousYear: 'Previous year',
 	nextYear: 'Next year',
+	chooseMonth: 'Choose month',
+	chooseYear: 'Choose year',
 	today: 'Today',
 	clear: 'Clear',
 	done: 'Done',

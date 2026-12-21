@@ -253,6 +253,39 @@ $panel-zindex: var(--hub-datepicker-overlay-zindex, calc(var(--hub-sys-zindex-mo
 		}
 	}
 
+	// The title as a control: it opens the month or year grid. It repeats the title's own text
+	// rules because it is a block of its own inside the `__title` span, whose ellipsis and
+	// first-letter rules only reach direct text. The focus ring is drawn inwards since the span
+	// clips its overflow.
+	.hub-datepicker__title-button {
+		display: inline-block;
+		max-width: 100%;
+		padding: 0.25rem 0.5rem;
+		overflow: hidden;
+		font: inherit;
+		color: inherit;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		vertical-align: bottom;
+		background: transparent;
+		border: 0;
+		border-radius: var(--hub-daterangepicker-cell-border-radius);
+		cursor: pointer;
+
+		&::first-letter {
+			text-transform: uppercase;
+		}
+
+		&:hover {
+			background: var(--hub-daterangepicker-cell-hover-bg);
+		}
+
+		&:focus-visible {
+			outline: 2px solid var(--hub-daterangepicker-active-bg);
+			outline-offset: -2px;
+		}
+	}
+
 	.hub-datepicker__weekdays,
 	.hub-datepicker__grid {
 		display: grid;

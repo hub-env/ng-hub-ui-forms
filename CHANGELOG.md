@@ -5,6 +5,23 @@ All notable changes to `ng-hub-ui-forms` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [22.52.0] - 2026-12-21
+
+### Added
+
+- **`hub-datepicker` jumps to a month or a year from the header.** The month and year title of the
+  calendar is now a button that opens a month grid; the year there opens a year grid paged by decade.
+  Picking a year and then a month lands on the day grid of that month, so a birth date no longer
+  takes dozens of presses on `«`. Browsing never writes to the control, months and years outside
+  `min` / `max` are disabled, and the grids reuse the keyboard model of the `month` and `year`
+  granularities. A `granularity="month"` picker offers the year grid the same way. Two new
+  translatable labels name the button: `chooseMonth` and `chooseYear`.
+
+### Fixed
+
+- **Plain-text values follow the theme.** `--hub-input-plaintext-color` read `--hub-ref-color-gray-700`, a fixed grey that measured about 2.3:1 on the `dark` and `terminal` themes. It now reads `--hub-sys-text-body-secondary`, the same grey on light themes.
+- **Select-chip text reads on dark themes.** The name and value of a select chip capped the accent's lightness at 0.45, a limit made for light paper; on dark themes it gave 1.9–2.4:1. The lightness is now clamped between `--hub-sys-emphasis-lightness-min` and `-max`, the bounds every theme already sets, so light themes are unchanged.
+
 ## [22.51.0] - 2026-12-12
 
 ### Added

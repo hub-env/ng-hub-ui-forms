@@ -152,7 +152,7 @@
 	// same colour, and inside a box that is fine because the box separates them. With no box
 	// the value carries the signal on its own, and a touch lighter says "this is not being
 	// edited" without breaking the column.
-	--hub-input-plaintext-color: var(--hub-ref-color-gray-700, #495057);
+	--hub-input-plaintext-color: var(--hub-sys-text-body-secondary, #495057);
 
 	// The block padding a plain-text control keeps: none above, the field's whole vertical
 	// padding below. Two things at once, and neither is negotiable on its own. Nothing above

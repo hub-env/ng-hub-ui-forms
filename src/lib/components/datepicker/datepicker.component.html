@@ -174,9 +174,9 @@
 		class="hub-datepicker__panel hub-glass-surface"
 		role="dialog"
 		[id]="id + '-calendar'"
-		[attr.aria-label]="_isPeriod() ? periodLabel() : monthYearLabel()"
+		[attr.aria-label]="_panelUnit() === 'day' ? monthYearLabel() : periodLabel()"
 	>
-		@if (_isPeriod()) {
+		@if (_panelUnit() !== 'day') {
 			<header class="hub-datepicker__header">
 				<button
 					type="button"
@@ -186,7 +186,20 @@
 				>
 					‹
 				</button>
-				<span class="hub-datepicker__title" aria-live="polite">{{ periodLabel() }}</span>
+				<span class="hub-datepicker__title" aria-live="polite">
+					@if (_panelUnit() === 'month') {
+						<button
+							type="button"
+							class="hub-datepicker__title-button"
+							[attr.aria-label]="periodLabel() + ', ' + _labels().chooseYear"
+							(click)="showView('year')"
+						>
+							{{ periodLabel() }}
+						</button>
+					} @else {
+						{{ periodLabel() }}
+					}
+				</span>
 				<button
 					type="button"
 					class="hub-datepicker__nav"
@@ -198,7 +211,7 @@
 			</header>
 
 			<hub-datepicker-period
-				[granularity]="$any(_granularity())"
+				[granularity]="_panelUnit() === 'month' ? 'month' : 'year'"
 				[viewDate]="_viewDate()"
 				[focusedDate]="_focusedDate()"
 				[selectionStart]="rangeStart()"
@@ -208,7 +221,7 @@
 				[min]="_minDate()"
 				[max]="_maxDate()"
 				[labels]="_labels()"
-				(pick)="selectPeriod($event)"
+				(pick)="onPeriodPick($event)"
 				(focusMove)="onPeriodFocusMove($event)"
 				(dismiss)="close()"
 			/>
@@ -232,7 +245,16 @@
 						‹
 					</button>
 				</div>
-				<span class="hub-datepicker__title" aria-live="polite">{{ monthYearLabel() }}</span>
+				<span class="hub-datepicker__title" aria-live="polite">
+					<button
+						type="button"
+						class="hub-datepicker__title-button"
+						[attr.aria-label]="monthYearLabel() + ', ' + _labels().chooseMonth"
+						(click)="showView('month')"
+					>
+						{{ monthYearLabel() }}
+					</button>
+				</span>
 				<div class="hub-datepicker__nav-group">
 					<button
 						type="button"
@@ -286,7 +308,7 @@
 			</div>
 		}
 
-		@if (_hasTime()) {
+		@if (_hasTime() && !_navView()) {
 			<div class="hub-datepicker__times">
 				<hub-datepicker-time
 					[value]="startTimeValue()"

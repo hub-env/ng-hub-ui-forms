@@ -202,6 +202,13 @@ export class HubDatepickerComponent extends HubFieldControl {
 	protected readonly _open = signal(false);
 
 	/**
+	 * Coarse grid the header title has opened on top of the panel's own one, or `null` while the
+	 * panel shows what its granularity asks for. Only a way to move the view: picking a month or a
+	 * year here never selects anything.
+	 */
+	protected readonly _navView = signal<'month' | 'year' | null>(null);
+
+	/**
 	 * What the user has typed and not yet committed; `null` while the input just shows the value.
 	 * Kept after a failed parse so the text can be fixed instead of being wiped.
 	 */
@@ -403,6 +410,11 @@ export class HubDatepickerComponent extends HubFieldControl {
 	/** Whether the granularity is coarser than a day, and so uses the period grid. */
 	protected readonly _isPeriod = computed(() => isPeriodUnit(this._granularity()));
 
+	/** Unit the panel grid is showing right now: the browsing grid when one is open, else its own. */
+	protected readonly _panelUnit = computed<'day' | 'month' | 'year'>(
+		() => this._navView() ?? (this._isPeriod() ? (this._granularity() as 'month' | 'year') : 'day')
+	);
+
 	/**
 	 * Whether the day grid picks TWO days. False in `day-time-range`, which picks one — the
 	 * grid then behaves exactly as it does in `single` mode, and the second point is a time
@@ -526,7 +538,7 @@ export class HubDatepickerComponent extends HubFieldControl {
 	protected readonly periodLabel = computed<string>(() => {
 		const year = this._viewDate().getFullYear();
 
-		if (this._granularity() === 'month') {
+		if (this._panelUnit() === 'month') {
 			return `${year}`;
 		}
 
@@ -878,6 +890,7 @@ export class HubDatepickerComponent extends HubFieldControl {
 		}
 
 		this.#anchor(this._start() ?? new Date());
+		this._navView.set(null);
 		this._open.set(true);
 		this.#openOverlay();
 		this.opened.emit();
@@ -940,6 +953,7 @@ export class HubDatepickerComponent extends HubFieldControl {
 
 		this.#rollbackPendingRange();
 		this._open.set(false);
+		this._navView.set(null);
 		this.#closeOverlay();
 		this._previewTarget.set(null);
 		this.onTouched?.();
@@ -962,17 +976,63 @@ export class HubDatepickerComponent extends HubFieldControl {
 	/** Shifts the period panel by one page: a year for months, a decade for years. */
 	protected shiftPeriod(delta: number): void {
 		const view = this._viewDate();
-		const step = this._granularity() === 'month' ? delta : delta * 10;
+		const step = this._panelUnit() === 'month' ? delta : delta * 10;
 		const next = new Date(view.getFullYear() + step, view.getMonth(), 1);
 
 		this._viewDate.set(next);
 		this.viewChange.emit(new Date(next.getFullYear(), next.getMonth(), 1));
 	}
 
+	/**
+	 * Opens a month or year grid from the header title so the view can jump straight to a far
+	 * month or year instead of paging there one step at a time.
+	 *
+	 * The title that was clicked is replaced by the grid, so focus is handed to the grid's own cell:
+	 * left alone it would fall back to the page and a keyboard user would lose their place.
+	 *
+	 * @param unit - The grid to open.
+	 */
+	protected showView(unit: 'month' | 'year'): void {
+		this._navView.set(unit);
+		this.#focusPanelCell();
+	}
+
+	/**
+	 * Handles a pick from the period grid: selects when the grid is the panel's own, and otherwise
+	 * descends one level (year to month, month to the day grid) towards the date being looked for.
+	 *
+	 * @param date - First instant of the picked period.
+	 */
+	protected onPeriodPick(date: Date): void {
+		const browsing = this._navView();
+
+		if (!browsing) {
+			this.selectPeriod(date);
+
+			return;
+		}
+
+		const focused = this._focusedDate();
+		const month = browsing === 'year' ? focused.getMonth() : date.getMonth();
+		const daysInMonth = new Date(date.getFullYear(), month + 1, 0).getDate();
+		const target = clampToBounds(
+			new Date(date.getFullYear(), month, Math.min(focused.getDate(), daysInMonth)),
+			this._minDate(),
+			this._maxDate()
+		);
+
+		this.#anchor(target);
+		this.viewChange.emit(new Date(target.getFullYear(), target.getMonth(), 1));
+		// A year pick still has to choose a month unless the panel's own grid already is one.
+		this._navView.set(browsing === 'year' && !this._isPeriod() ? 'month' : null);
+		this.#focusPanelCell();
+	}
+
 	/** Jumps the view to today (and focuses it). */
 	protected goToToday(): void {
 		const today = new Date();
 
+		this._navView.set(null);
 		this._viewDate.set(today);
 		this._focusedDate.set(today);
 		this.viewChange.emit(new Date(today.getFullYear(), today.getMonth(), 1));
@@ -1229,6 +1289,19 @@ export class HubDatepickerComponent extends HubFieldControl {
 			this._start.set(end);
 			this._end.set(start);
 		}
+	}
+
+	/**
+	 * Moves DOM focus to the focused cell of whichever grid the panel shows now. Runs after the
+	 * next render because the grid it targets does not exist until the view has switched.
+	 */
+	#focusPanelCell(): void {
+		setTimeout(() => {
+			document
+				.getElementById(`${this.id}-calendar`)
+				?.querySelector<HTMLElement>('.hub-datepicker__period-cell[tabindex="0"], .hub-datepicker__cell[tabindex="0"]')
+				?.focus();
+		}, 0);
 	}
 
 	/** Points the view and the keyboard focus at a date. */

@@ -1265,4 +1265,159 @@ describe('HubDatepickerComponent', () => {
 			expect(displayValue()).toContain('2026');
 		});
 	});
+
+	describe('jumping to a month or a year from the header', () => {
+		/** Clicks the header title and lets the view settle. */
+		async function clickTitle(): Promise<void> {
+			document.querySelector<HTMLButtonElement>('.hub-datepicker__title-button')!.click();
+			fixture.detectChanges();
+			await tick0();
+			fixture.detectChanges();
+		}
+
+		/** Clicks a period cell and lets the view settle. */
+		async function pickPeriod(year: number, month = 0): Promise<void> {
+			periodCellFor(year, month)!.click();
+			fixture.detectChanges();
+			await tick0();
+			fixture.detectChanges();
+		}
+
+		/** Pages the year grid back by `count` decades. */
+		function pageBack(count: number): void {
+			for (let i = 0; i < count; i++) {
+				document.querySelector<HTMLButtonElement>('.hub-datepicker__nav')!.click();
+				fixture.detectChanges();
+			}
+		}
+
+		const title = () => document.querySelector('.hub-datepicker__title')!.textContent!.trim();
+
+		it('reaches a distant day through the year and month grids without paging', async () => {
+			await openCalendar();
+			expect(document.querySelector('.hub-datepicker__title-button')!.getAttribute('aria-label')).toBe(
+				'Jun 2026, Choose month'
+			);
+
+			await clickTitle();
+			expect(document.querySelectorAll('.hub-datepicker__period-cell').length).toBe(12);
+			expect(title()).toBe('2026');
+
+			await clickTitle();
+			expect(title()).toBe('2020 – 2029');
+
+			pageBack(3);
+			expect(title()).toBe('1990 – 1999');
+
+			await pickPeriod(1990);
+			expect(title()).toBe('1990');
+
+			await pickPeriod(1990, 3);
+			expect(document.querySelectorAll('.hub-datepicker__cell').length).toBe(42);
+			expect(title()).toBe('Apr 1990');
+
+			await pickDay(1990, 3, 12);
+			expect(host.ctrl.value).toBe('1990-04-12');
+		});
+
+		it('moves keyboard focus into the grid that replaced the title', async () => {
+			await openCalendar();
+			await clickTitle();
+
+			expect(document.activeElement?.classList.contains('hub-datepicker__period-cell')).toBe(true);
+		});
+
+		it('never writes to the control while browsing', async () => {
+			host.ctrl.setValue('2026-06-15');
+			fixture.detectChanges();
+			await openCalendar();
+			await clickTitle();
+			await clickTitle();
+			pageBack(1);
+			await pickPeriod(2010);
+
+			expect(host.ctrl.value).toBe('2026-06-15');
+		});
+
+		it('keeps the day of the month when the target month has it', async () => {
+			host.ctrl.setValue('2026-06-15');
+			fixture.detectChanges();
+			await openCalendar();
+			await clickTitle();
+			await pickPeriod(2026, 8);
+
+			expect(cellFor(2026, 8, 15)!.tabIndex).toBe(0);
+		});
+
+		it('disables the months and years outside min and max', async () => {
+			host.min.set('2024-03-10');
+			host.max.set('2026-09-20');
+			fixture.detectChanges();
+			await openCalendar();
+			await clickTitle();
+			expect(periodCellFor(2026, 9)!.disabled).toBe(true);
+			expect(periodCellFor(2026, 8)!.disabled).toBe(false);
+
+			await clickTitle();
+			expect(periodCellFor(2023)!.disabled).toBe(true);
+			expect(periodCellFor(2024)!.disabled).toBe(false);
+			expect(periodCellFor(2027)!.disabled).toBe(true);
+		});
+
+		it('lands on a selectable day when the picked month starts before min', async () => {
+			host.min.set('2024-03-10');
+			fixture.detectChanges();
+			await openCalendar();
+			await clickTitle();
+			await clickTitle();
+			await pickPeriod(2024);
+			await pickPeriod(2024, 2);
+
+			expect(cellFor(2024, 2, 15)!.disabled).toBe(false);
+			expect(document.activeElement).toBe(cellFor(2024, 2, 15));
+		});
+
+		it('offers the year grid from a month-granularity picker and returns to its own grid', async () => {
+			host.granularity.set('month');
+			fixture.detectChanges();
+			await openCalendar();
+			await clickTitle();
+			expect(title()).toBe('2020 – 2029');
+			expect(document.querySelector('.hub-datepicker__title-button')).toBeNull();
+
+			pageBack(2);
+			await pickPeriod(2005);
+			expect(title()).toBe('2005');
+
+			await pickPeriod(2005, 4);
+			expect(host.ctrl.value).toBe('2005-05');
+		});
+
+		it('offers no jump in a year-granularity picker', async () => {
+			host.granularity.set('year');
+			fixture.detectChanges();
+			await openCalendar();
+
+			expect(document.querySelector('.hub-datepicker__title-button')).toBeNull();
+		});
+
+		it('names the title button from the labels override', async () => {
+			host.labels.set({ chooseMonth: 'Elegir mes' });
+			fixture.detectChanges();
+			await openCalendar();
+
+			expect(document.querySelector('.hub-datepicker__title-button')!.getAttribute('aria-label')).toBe(
+				'Jun 2026, Elegir mes'
+			);
+		});
+
+		it('opens on the day grid again after closing mid-browse', async () => {
+			await openCalendar();
+			await clickTitle();
+			await press(document.activeElement as HTMLElement, 'Escape');
+			await openCalendar();
+
+			expect(document.querySelectorAll('.hub-datepicker__cell').length).toBe(42);
+		});
+	});
 });

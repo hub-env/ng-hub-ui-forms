@@ -515,6 +515,23 @@ one is.
 | `day` _(default)_            | Calendar              | `"2026-09-01"`                |
 | `hour` / `minute` / `second` | Calendar + time strip | `"2026-09-01T09:30:00+02:00"` |
 
+#### Jumping to a month or a year
+
+The month and year in the calendar header is a button. It opens a month grid, and the year on
+that grid opens a year grid paged by decade, so a birth date is a few clicks away instead of
+dozens of presses on `«`. Picking a year then a month brings the day grid back on that month,
+keeping the focused day when the month has it. Browsing never changes the value, months and
+years outside `min` and `max` are disabled, and every grid takes the arrow keys, `PageUp` /
+`PageDown`, `Enter` and `Escape`. The button is named from two labels, `chooseMonth` and
+`chooseYear`, which `labels` and `provideHubForms` translate like the others:
+
+```html
+<hub-datepicker formControlName="birthDate" [labels]="{ chooseMonth: 'Elegir mes', chooseYear: 'Elegir año' }" />
+```
+
+A `granularity="month"` picker offers the year grid from its own header; a `year` one is
+already the top level.
+
 #### Panel width and the month name
 
 The panel is exactly as wide as the day grid it frames — seven cells, the six gaps between them
