@@ -1106,6 +1106,8 @@ La lista abierta de un chip empieza bajo el nombre del filtro y mide al menos lo
 
 En modo single, la píldora seleccionada se desliza entre opciones (`--hub-segmented-indicator-transition`, por defecto `0.2s ease`; desactivado con `prefers-reduced-motion`).
 
+Las opciones que no caben pasan a otra fila. Con `--hub-segmented-wrap: nowrap` se quedan en una línea, para una barra que ya se desplaza en horizontal.
+
 `readonly` muestra el valor con toda su fuerza y no deja cambiarlo; las opciones siguen recibiendo el foco. `disabled` solo atenúa las opciones no seleccionadas, así que la seleccionada se sigue leyendo (`--hub-segmented-disabled-selected-bg`, `--hub-segmented-disabled-selected-color`).
 
 ---

@@ -36,6 +36,8 @@ describe('segmented control width', () => {
 	it('breaks into rows inside its container unless the wrap token says otherwise', () => {
 		expect(declared(css(), '--hub-segmented-wrap')).toBe('wrap');
 		expect(componentCss()).toContain('flex-wrap: var(--hub-segmented-wrap)');
+		// A cap would cut the bar's background short of its options when they stay on one line.
+		expect(componentCss()).not.toContain('max-inline-size');
 	});
 });
 

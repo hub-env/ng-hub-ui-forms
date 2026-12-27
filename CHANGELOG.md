@@ -5,13 +5,17 @@ All notable changes to `ng-hub-ui-forms` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [22.53.0] - 2026-12-27
 
 No breaking changes.
 
+### Added
+
+- **`--hub-segmented-wrap` decides whether the options of `hub-segmented` break into rows.** The default is `wrap`. Set it to `nowrap` to keep one line in a bar that already scrolls sideways.
+
 ### Fixed
 
-- **`hub-segmented` breaks into rows when its options do not fit.** It kept them on one line and ran past the edge of a narrow screen, out of reach. Set the new `--hub-segmented-wrap: nowrap` to keep one line in a bar that already scrolls sideways.
+- **`hub-segmented` breaks into rows when its options do not fit.** It kept them on one line and ran past the edge of a narrow screen, out of reach.
 
 ## [22.52.0] - 2026-12-21
 

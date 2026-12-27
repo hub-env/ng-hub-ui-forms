@@ -16,7 +16,6 @@ hub-segmented.hidden-control {
 	display: inline-flex;
 	// A bar wider than its container breaks into rows instead of running out of reach.
 	flex-wrap: var(--hub-segmented-wrap);
-	max-inline-size: 100%;
 	gap: var(--hub-segmented-gap);
 	padding: var(--hub-segmented-gap);
 	background: var(--hub-segmented-bg);

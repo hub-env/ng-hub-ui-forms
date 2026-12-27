@@ -1084,6 +1084,8 @@ The chip's open list starts under the filter's name and is at least as wide as t
 
 In single-select mode the selected pill slides between options (`--hub-segmented-indicator-transition`, default `0.2s ease`; disabled under `prefers-reduced-motion`).
 
+Options that do not fit break into rows. Set `--hub-segmented-wrap: nowrap` to keep one line in a bar that already scrolls sideways.
+
 `readonly` shows the value at full strength and lets nothing change it; the options stay focusable. `disabled` fades only the options that are not selected, so the one that is stays readable (`--hub-segmented-disabled-selected-bg`, `--hub-segmented-disabled-selected-color`).
 
 ---
