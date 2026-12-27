@@ -32,6 +32,13 @@ const declared = (sheet: string, token: string): string => {
 	return match![1].replace(/\s+/g, ' ').trim();
 };
 
+describe('segmented control width', () => {
+	it('breaks into rows inside its container unless the wrap token says otherwise', () => {
+		expect(declared(css(), '--hub-segmented-wrap')).toBe('wrap');
+		expect(componentCss()).toContain('flex-wrap: var(--hub-segmented-wrap)');
+	});
+});
+
 describe('segmented control height', () => {
 	it('reads the same control height as the select, rather than a number of its own', () => {
 		const sheet = css();

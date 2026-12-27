@@ -697,6 +697,8 @@
 	--hub-segmented-disabled-selected-color: var(--hub-sys-text-body, #212529);
 	--hub-segmented-radius: var(--hub-ref-radius-md, 0.375rem);
 	--hub-segmented-gap: 0.25rem;
+	// `nowrap` keeps the options on one line, for a bar that already scrolls sideways.
+	--hub-segmented-wrap: wrap;
 	--hub-segmented-padding-x: var(--hub-ref-space-3, 1rem);
 	--hub-segmented-padding-y: var(--hub-ref-space-1, 0.25rem);
 	// The bar stands as tall as any other control in the row, which is the whole reason it has a
